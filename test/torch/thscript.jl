@@ -60,7 +60,8 @@ def pyslice(x, i):
   return x[i:]
 
 """, @__MODULE__)
-thload(args...) = pyconvert(Any, pycall(libtorch.load, args...))
+# files saved by `THsave` are not in the zip format, which `weights_only=True` (the default since torch 2.6) rejects
+thload(args...) = pyconvert(Any, pycall(libtorch.load, args...; weights_only=false))
 thsave(args...) = pyconvert(Any, pycall(libtorch.save, args...))
 
 const _random_slice = pyeval("random_slice", @__MODULE__)

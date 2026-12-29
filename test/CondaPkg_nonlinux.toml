@@ -1,4 +1,8 @@
+[deps]
+# conda-forge python >= 3.15 ships libpython separately, which PythonCall cannot find
+python = ">=3.10,<3.15"
+
 [pip.deps]
-numpy = "<2"
+numpy = ""
 torch = ""
 scipy = ""

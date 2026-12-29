@@ -5,7 +5,7 @@ using ..Pickle: store, save_global, save_get, save_object, memoize, OpCodes, has
 import ..Pickle: save
 
 const THTensorElType = Union{Float64, Float32, Float16, UInt8,
-                             Int8, Int16, Int32, Int16, Bool, BFloat16}
+                             Int8, Int16, Int32, Int64, Bool, BFloat16}
 
 """
   THsave(file::AbstractString, x)
@@ -35,7 +35,15 @@ function THsave(tp::TorchPickler, io, x)
   write_storage(io, tp.storage)
 end
 
-save(p::TorchPickler, io::IO, a::A) where {T <: THTensorElType, A <: AbstractArray{T}} = save(p, io, StridedView(a))
+save(p::TorchPickler, io::IO, a::A) where {T <: THTensorElType, A <: AbstractArray{T}} = save(p, io, _stridedview(a))
+
+_stridedview(a::AbstractArray) = StridedView(a)
+@static if isdefined(Core, :Memory)
+  # Since Julia 1.11 `Array` is a wrapper of `Memory`, and StridedViews uses the `Memory` as the
+  # parent (so that arrays sharing data share the storage) but ignores where the `Array` starts
+  # in it (e.g. after `popfirst!`), so we construct the view with the correct offset ourselves.
+  _stridedview(a::Array) = StridedView(a.ref.mem, size(a), strides(a), Base.memoryrefoffset(a.ref) - 1)
+end
 function save(p::TorchPickler, io::IO, x::S) where {T <: THTensorElType, S <: StridedView{T}}
   save_global(p, io, i"__torch__.rebuild_tensor")
 

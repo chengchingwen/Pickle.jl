@@ -1,5 +1,11 @@
 [deps]
-pytorch = "<1.11"
 numpy = ""
 scipy = ""
-python = ""
+# conda-forge python >= 3.15 ships libpython separately, which PythonCall cannot find
+python = ">=3.10,<3.15"
+
+# the default (mkl) build cannot be loaded from an embedded python since its
+# `torch/lib` are symlinks and the mkl libraries are not found through `$ORIGIN`.
+[deps.pytorch]
+version = ""
+build = "cpu_generic*"

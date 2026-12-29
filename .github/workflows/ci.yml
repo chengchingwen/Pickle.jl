@@ -47,7 +47,7 @@ jobs:
             julia-threads: '2'
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@latest
         with:
           version: ${{ matrix.version }}
@@ -71,7 +71,7 @@ jobs:
       contents: write # to push the docs to gh-pages
       statuses: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@latest
         with:
           version: '1'
